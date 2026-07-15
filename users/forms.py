@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm, PasswordChangeForm
 from django.contrib.auth import get_user_model
 
+
 class LoginUserForm(AuthenticationForm):
     username = forms.CharField(label='Логин', widget=forms.TextInput(attrs={'class': 'form-input'}))
     password = forms.CharField(label='Пароль', widget=forms.PasswordInput(attrs={'class': 'form-input'}))
@@ -24,12 +25,6 @@ class RegisterUserForm(UserCreationForm):
             'first_name': 'Имя',
             'last_name': 'Фамилия',
         }
-
-    #def clean_password2(self):
-    #    cd = self.cleaned_data
-    #    if cd['password1'] != cd['password2']:
-    #        raise forms.ValidationError('Пароли не совпадают!')
-    #    return cd['password']
 
     def clean_email(self):
         email = self.cleaned_data['email']
@@ -58,4 +53,7 @@ class ProfileUserForm(forms.ModelForm):
 class UserPasswordChangeForm(PasswordChangeForm):
     old_password = forms.CharField(label="Старый пароль", widget=forms.PasswordInput(attrs={'class': 'form-input'}))
     new_password1 = forms.CharField(label="Новый пароль", widget=forms.PasswordInput(attrs={'class': 'form-input'}))
-    new_password2 = forms.CharField(label="Подтверждение пароля", widget=forms.PasswordInput(attrs={'class': 'form-input'}))
+    new_password2 = forms.CharField(
+        label="Подтверждение пароля",
+        widget=forms.PasswordInput(attrs={'class': 'form-input'})
+    )

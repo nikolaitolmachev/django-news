@@ -1,6 +1,7 @@
 from django.contrib.auth.backends import BaseBackend
 from django.contrib.auth import get_user_model
 
+
 class EmailAuthBackend(BaseBackend):
 
     def authenticate(self, request, username=None, password=None, **kwargs):

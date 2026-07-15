@@ -48,15 +48,45 @@ class Migration(migrations.Migration):
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('title', models.CharField(max_length=255, verbose_name='Заголовок')),
-                ('slug', models.SlugField(max_length=255, unique=True, validators=[django.core.validators.MinLengthValidator(5, message='Мнимум 5 символов'), django.core.validators.MaxLengthValidator(100, message='Максимум 100 символов')], verbose_name='Slug')),
-                ('photo', models.ImageField(blank=True, default=None, null=True, upload_to='photos/%Y/%m/%d/', verbose_name='Фото')),
+                ('slug', models.SlugField(
+                    max_length=255,
+                    unique=True,
+                    validators=[
+                        django.core.validators.MinLengthValidator(5, message='Мнимум 5 символов'),
+                        django.core.validators.MaxLengthValidator(100, message='Максимум 100 символов')
+                    ],
+                    verbose_name='Slug')
+                 ),
+                ('photo', models.ImageField(
+                    blank=True,
+                    default=None,
+                    null=True,
+                    upload_to='photos/%Y/%m/%d/',
+                    verbose_name='Фото')
+                 ),
                 ('content', models.TextField(blank=True, verbose_name='Текст новости')),
                 ('time_created', models.DateTimeField(auto_now_add=True, verbose_name='Время создания')),
                 ('time_updated', models.DateTimeField(auto_now=True, verbose_name='Время изменения')),
                 ('is_published', models.BooleanField(default=False, verbose_name='Статус')),
-                ('author', models.ForeignKey(default=None, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='posts', to=settings.AUTH_USER_MODEL)),
-                ('category', models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='posts', to='news.category', verbose_name='Категория')),
-                ('tags', models.ManyToManyField(blank=True, related_name='tags', to='news.tagpost', verbose_name='Теги')),
+                ('author', models.ForeignKey(
+                    default=None,
+                    null=True,
+                    on_delete=django.db.models.deletion.SET_NULL,
+                    related_name='posts',
+                    to=settings.AUTH_USER_MODEL)
+                 ),
+                ('category', models.ForeignKey(
+                    on_delete=django.db.models.deletion.PROTECT,
+                    related_name='posts',
+                    to='news.category',
+                    verbose_name='Категория')
+                 ),
+                ('tags', models.ManyToManyField(
+                    blank=True,
+                    related_name='tags',
+                    to='news.tagpost',
+                    verbose_name='Теги')
+                 ),
             ],
             options={
                 'verbose_name': 'Новости',

@@ -11,7 +11,7 @@ from .forms import RegisterUserForm, LoginUserForm, ProfileUserForm, UserPasswor
 class LoginUser(LoginView):
     form_class = LoginUserForm
     template_name = 'users/login.html'
-    extra_context = {'title' : 'Авторизация'}
+    extra_context = {'title': 'Авторизация'}
 
 
 def logout_user(request):
@@ -22,7 +22,7 @@ def logout_user(request):
 class RegisterUser(CreateView):
     form_class = RegisterUserForm
     template_name = 'users/register.html'
-    extra_context = {'title' : 'Регистрация'}
+    extra_context = {'title': 'Регистрация'}
     success_url = reverse_lazy('users:login')
 
 
@@ -36,6 +36,7 @@ class ProfileUser(LoginRequiredMixin, UpdateView):
         return reverse_lazy('users:profile')
 
     def get_object(self, queryset=None):
+        # noinspection PyUnresolvedReferences
         return self.request.user
 
 

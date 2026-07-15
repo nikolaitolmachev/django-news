@@ -19,7 +19,12 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('content_com', models.TextField(verbose_name='Комментарий')),
                 ('time_created', models.DateTimeField(auto_now_add=True, verbose_name='Время написания')),
-                ('author', models.ForeignKey(null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='comments', to=settings.AUTH_USER_MODEL)),
+                ('author', models.ForeignKey(
+                    null=True,
+                    on_delete=django.db.models.deletion.SET_NULL,
+                    related_name='comments',
+                    to=settings.AUTH_USER_MODEL)
+                 ),
             ],
             options={
                 'verbose_name': 'Комментарий',
@@ -30,6 +35,11 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='news',
             name='comments',
-            field=models.ManyToManyField(blank=True, related_name='comments', to='news.comment', verbose_name='Комментарии'),
+            field=models.ManyToManyField(
+                blank=True,
+                related_name='comments',
+                to='news.comment',
+                verbose_name='Комментарии'
+            ),
         ),
     ]

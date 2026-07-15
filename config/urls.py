@@ -1,5 +1,5 @@
 """
-URL configuration for DjangoPractice project.
+URL configuration for config project.
 
 The `urlpatterns` list routes URLs to views. For more information please see:
     https://docs.djangoproject.com/en/5.0/topics/http/urls/
@@ -14,24 +14,24 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
-import DjangoPractice.settings as settings
+
+import config.settings as settings
 from django.contrib import admin
 from django.urls import path, include
 from django.conf.urls.static import static
 
-from news import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('news.urls')),
     path('users/', include('users.urls')),
-    path('__debug__/', include('debug_toolbar.urls')),
 ]
 
 if settings.DEBUG:
+    urlpatterns += [
+        path('__debug__/', include('debug_toolbar.urls')),
+    ]
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-
-handler404 = views.page_not_found
 
 admin.site.site_header = 'Панель администрирования'
 admin.site.index_title = 'Новостной портал'
