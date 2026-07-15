@@ -1,56 +1,61 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<ul class="list-articles">
-	{% for p in posts %}
-        <li>
-            <div class="article-panel">
-                <p class="first">Категория: <a href="{% url 'category' p.category.slug  %}">{{ p.category.name }}</a> |
-                Автор: {{ p.author.username|default:"неизвестен" }} </p>
-                <p class="last">Дата: {{ p.time_updated|date:"d-m-Y H:i" }}</p>
+    <div class="row row-cols-1 g-4">
+        {% for p in posts %}
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <small>
+                            <a href="{% url 'category' p.category.slug %}" class="text-decoration-none">
+                                {{ p.category.name }}
+                            </a>
+                        </small>
+                        <small class="text-muted">{{ p.time_updated|date:"d-m-Y H:i" }}</small>
+                    </div>
+                    {% if p.photo %}
+                        <img src="{{ p.photo.url }}" class="card-img-top" alt="{{ p.title }}" style="max-height:250px; object-fit:cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ p.title }}</h5>
+                        <p class="card-text">{{ p.content|truncatewords:20 }}</p>
+                        <p class="card-text">
+                            <small class="text-muted">Автор: {{ p.author.username|default:"неизвестен" }}</small>
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="{{ p.get_absolute_url }}" class="btn btn-primary btn-sm">Читать</a>
+                    </div>
+                </div>
             </div>
-
-            {% if p.photo %}
-                <p><img class="img-article-left thumb" src="{{ p.photo.url }}"></p>
-            {% endif %}
-
-            <h2>{{p.title}}</h2>
-
-            {% autoescape off %}
-	        {{p.content|linebreaks|truncatewords:20}}
-            {% endautoescape %}
-
-            <div class="clear"></div>
-            <p class="link-read-post"><a href="{{ p.get_absolute_url }}">Читать</a></p>
-        </li>
-	{% endfor %}
-</ul>
+        {% endfor %}
+    </div>
 {% endblock %}
 
 {% block navigation %}
     {% if page_obj.has_other_pages %}
-    <nav class="list-pages">
-        <ul>
-            {% if page_obj.has_previous %}
-                <li class="page-num"><a href="?page={{ page_obj.previous_page_number }}">&lt;</a></li>
-            {% endif %}
-
-            {% for p in paginator.page_range %}
-                {%  if page_obj.number == p %}
-                    <li class="page-num page-num-selected">{{ p }}</li>
-                {% elif p >= page_obj.number|add:-2 and  p <= page_obj.number|add:2%}
-                    <li class="page-num">
-                        <a href="?page={{ p }}">{{ p }}</a>
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a>
                     </li>
                 {% endif %}
-            {% endfor %}
-
-            {% if page_obj.has_next %}
-                <li class="page-num">
-                    <a href="?page={{ page_obj.next_page_number }}">&gt;</a>
-                </li>
-            {% endif %}
-        </ul>
-    </nav>
+                {% for p in paginator.page_range %}
+                    {% if page_obj.number == p %}
+                        <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+                    {% elif p >= page_obj.number|add:-2 and p <= page_obj.number|add:2 %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
     {% endif %}
 {% endblock %}

@@ -1,7 +1,9 @@
 {% extends 'base.html' %}
 
 {% block content %}
-    <h1>Страница не найдена</h1>
-    <p>Запрошенная страница не существует.</p>
-    <p><a href="{% url 'home' %}">Вернуться на главную</a></p>
+    <div class="text-center py-5">
+        <h1 class="display-1 text-muted">404</h1>
+        <p class="lead">Страница не найдена.</p>
+        <p><a href="{% url 'home' %}" class="btn btn-primary">Вернуться на главную</a></p>
+    </div>
 {% endblock %}

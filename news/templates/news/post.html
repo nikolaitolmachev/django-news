@@ -4,67 +4,71 @@
     <h1>{{ post.title }}</h1>
 
     {% if post.photo %}
-        <p><img class="img-article-left" src="{{ post.photo.url }}"></p>
+        <img src="{{ post.photo.url }}" class="img-fluid rounded mb-3" alt="{{ post.title }}">
     {% endif %}
 
-    {{ post.content|linebreaks }}
+    <div class="mb-4">
+        {{ post.content|linebreaks }}
+    </div>
 
-
-
+    <!-- Comments -->
     {% if post.comments.all %}
-        <div class="panel panel-warning">
-            <div class="panel-heading">
-                <h3 class="panel-title">Комментарии</h3>
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Комментарии ({{ post.comments.count }})</h5>
             </div>
-            {% for comment in post.comments.all %}
-                <p>{{ comment.time_created }} : {{ comment.author.username|default:"неизвестен" }}</p>
-                <p>{{ comment.content_com }}</p>
-                <hr/>
-            {% endfor %}
+            <ul class="list-group list-group-flush">
+                {% for comment in post.comments.all %}
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ comment.author.username|default:"unknown" }}</strong>
+                            <small class="text-muted">{{ comment.time_created|date:"d-m-Y H:i" }}</small>
+                        </div>
+                        <p class="mb-0 mt-1">{{ comment.content_com }}</p>
+                    </li>
+                {% endfor %}
+            </ul>
         </div>
     {% endif %}
-    {% if user.is_authenticated %}
-        <div style="text-align: center">
-        <h3>Написать комментарий</h3>
-        <form action="" method="post">
 
-            {% csrf_token %}
-            {{ form.content_com }}
-            <input name="news_id" type="hidden" value="{{ post.id }}" />
-            <br/>
-            <button type="submit" class="btn btn-primary">Отправить</button>
-        </form>
+    {% if user.is_authenticated %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Написать комментарий</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        {{ form.content_com }}
+                    </div>
+                    <input type="hidden" name="news_id" value="{{ post.id }}">
+                    <button type="submit" class="btn btn-primary">Отправить</button>
+                </form>
+            </div>
         </div>
     {% else %}
-        <div class="panel panel-warning">
-            {% if not post.comments.all %}
-                <div class="panel-heading">
-                    <h3 class="panel-title">Комментарии</h3>
-                </div>
-            {% endif %}
-            <div class="panel-body">
-                Только авторизованные пользователи могут оставлять комментарии.<br />
-            </div>
+        <div class="alert alert-warning">
+            Только авторизованные пользователи могут оставлять комментарии.
         </div>
     {% endif %}
 {% endblock %}
 
 {% block breadcrumbs %}
-
     {% if perms.news.change_news %}
-        <p><a href="{% url 'update_page' post.pk %}">Редактировать</a></p>
+        <nav aria-label="breadcrumb" class="mb-3">
+            <a href="{% url 'update_page' post.pk %}" class="btn btn-outline-secondary btn-sm">Редактировать</a>
+        </nav>
     {% endif %}
 
-    <!-- Tags -->
-    {%  with post.tags.all as tags %}
+    {% with post.tags.all as tags %}
         {% if tags %}
-            <ul class="tags-list">
-                <li>Теги:</li>
+            <div class="mb-3">
+                <strong>Теги:</strong>
                 {% for t in tags %}
-                    <li><a href="{{ t.get_absolute_url }}">{{ t.tag }}</a></li>
+                    <a href="{{ t.get_absolute_url }}" class="badge bg-secondary text-decoration-none">{{ t.tag }}</a>
                 {% endfor %}
-            </ul>
+            </div>
         {% endif %}
     {% endwith %}
-
 {% endblock %}

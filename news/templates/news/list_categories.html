@@ -1,7 +1,9 @@
 {% for category in categories %}
     {% if category.id == category_selected %}
-        <li class="selected">{{ category.name }}</li>
+        <li class="list-group-item active">{{ category.name }}</li>
     {% else %}
-        <li><a href="{{ category.get_absolute_url }}">{{ category.name }}</a></li>
+        <li class="list-group-item">
+            <a href="{{ category.get_absolute_url }}" class="text-decoration-none">{{ category.name }}</a>
+        </li>
     {% endif %}
 {% endfor %}

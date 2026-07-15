@@ -1,77 +1,151 @@
 {% load static %}
 {% load news_tags %}
 <!DOCTYPE html>
-<html>
+<html lang="ru" data-bs-theme="light">
 <head>
-	<title>{{title}}</title>
-	<link type="text/css" href="{% static 'news/css/styles.css' %}" rel="stylesheet" />
-	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-	<link rel="shortcut icon" href="{% static 'news/images/icon.png' %}" type="image/x-icon"/>
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}{{ title|default:"Новостной портал" }}{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link type="text/css" href="{% static 'news/css/styles.css' %}" rel="stylesheet">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{% static 'news/images/icon.png' %}">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="{{ title|default:"Новостной портал" }}">
+    <meta property="og:type" content="website">
+    <meta property="og:description" content="{% block og_description %}Новости, статьи, аналитика.{% endblock %}">
+    {% block og_image %}
+    <meta property="og:image" content="{% static 'news/images/icon.png' %}">
+    {% endblock %}
 </head>
 <body>
-<table class="table-page" border=0 cellpadding="0" cellspacing="0">
-<tr><td valign=top>
-{% block mainmenu %}
-		<div class="header">
-			<ul id="mainmenu" class="mainmenu">
-			    <li class="logo"><a href="{% url 'home' %}"><div class="logo"></div></a></li>
 
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg bg-primary navbar-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{% url 'home' %}">
+            <img src="{% static 'news/images/icon.png' %}" alt="Logo" width="30" height="30" class="d-inline-block align-top">
+            Новостной портал
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto">
                 {% for m in mainmenu %}
-                    <li><a href="{% url m.url_name %}">{{m.title}}</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url m.url_name %}">{{ m.title }}</a>
+                    </li>
                 {% endfor %}
-                    {% if user.is_authenticated %}
-                        <li class="last"><a href="{% url 'users:profile' %}"> {{ user.username }} </a> | <a href="{% url 'users:logout' %}">Выйти</a></li>
+            </ul>
+            <ul class="navbar-nav">
+                {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> {{ user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'users:profile' %}">Профиль</a></li>
+                            {% if perms.news.add_news %}
+                                <li><a class="dropdown-item" href="{% url 'add_page' %}">Добавить статью</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'users:logout' %}">Выйти</a></li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'users:login' %}">Войти</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'users:register' %}">Регистрация</a>
+                    </li>
+                {% endif %}
+                <li class="nav-item">
+                    <button class="btn btn-outline-light btn-sm nav-link mt-1" id="themeToggle" title="Переключить тему">
+                        <i class="bi bi-moon-stars"></i>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Main content -->
+<main>
+<div class="container">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <strong>Категории</strong>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% if category_selected == 0 %}
+                        <li class="list-group-item active">Все категории</li>
                     {% else %}
-                        <li class="last"><a href="{% url 'users:login' %}">Войти</a> | <a href="{% url 'users:register' %}">Регистрация</a></li>
+                        <li class="list-group-item">
+                            <a href="{% url 'home' %}" class="text-decoration-none">Все категории</a>
+                        </li>
                     {% endif %}
+                    {% show_categories category_selected %}
+                </ul>
+            </div>
+            <div class="mt-3">
+                {% show_all_tags %}
+            </div>
+        </div>
 
-			</ul>
-			<div class="clear"></div>
-		</div>
-{% endblock mainmenu %}
+        <!-- Content area -->
+        <div class="col-lg-9">
+            {% block breadcrumbs %}{% endblock %}
 
+            {% block content %}{% endblock %}
 
-<table class="table-content" border=0 cellpadding="0" cellspacing="0">
-<tr>
-<!-- Sidebar слева -->
-	<td valign="top" class="left-chapters">
-	<ul id="leftchapters">
-        {% if category_selected == 0 %}
-            <li class="selected">Все категории</li>
-        {% else %}
-            <li><a href="{% url 'home' %}">Все категории</a></li>
-        {% endif %}
+            {% block navigation %}{% endblock %}
+        </div>
+    </div>
+</div>
+</main>
 
-        {% show_categories category_selected %}
-
-        <li>{% show_all_tags %}</li>
-	</ul>
-</td>
-<!-- Конец Sidebar'а -->
-<td valign="top" class="content">
-	<!-- Хлебные крошки -->
-	{% block breadcrumbs %}
-	{% endblock %}
-
-<!-- Блок контента -->
-	<div class="content-text">
-{% block content %}
-{% endblock %}
-	</div>
-<!-- Конец блока контента -->
-
-{% block navigation %}
-{% endblock %}
-
-</td></tr></table>
-</td></tr>
 <!-- Footer -->
-<tr><td valign=top>
-	<div id="footer">
-		<p style="text-align: center">&copy; 2024</p>
-	</div>
-</td></tr></table>
-<!-- Конец footer'а и страницы -->
+<footer class="site-footer text-center py-3 mt-5 border-top">
+    <div class="container">
+        <p class="mb-0">&copy; {% now "Y" %} Новостной портал</p>
+    </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Theme persistence -->
+<script>
+(function () {
+    const theme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-bs-theme', theme);
+})();
+document.getElementById('themeToggle').addEventListener('click', () => {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-bs-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-bs-theme', next);
+    localStorage.setItem('theme', next);
+    const icon = document.querySelector('#themeToggle i');
+    icon.className = next === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars';
+});
+// Set correct icon on page load
+(function () {
+    const theme = localStorage.getItem('theme') || 'light';
+    const icon = document.querySelector('#themeToggle i');
+    icon.className = theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars';
+})();
+</script>
 </body>
 </html>
