@@ -2,6 +2,7 @@ from django.test import TestCase
 from django.contrib.auth import get_user_model
 
 from news.models import News, Category, TagPost, Comment
+from news.utils import translit_to_eng
 
 
 User = get_user_model()
@@ -31,6 +32,10 @@ class NewsModelTest(TestCase):
         self.assertEqual(news.title, 'Test news')
         self.assertTrue(news.is_published)
 
+    def test_transliteration_of_e(self):
+        """The Russian letter 'э' is transliterated as 'e'."""
+        self.assertEqual(translit_to_eng('Электроника'), 'elektronika')
+
     def test_slug_not_overwritten_on_update(self):
         """Slug is not regenerated when the title changes."""
         news = News.objects.create(
@@ -43,6 +48,20 @@ class NewsModelTest(TestCase):
         news.title = 'Updated title'
         news.save()
         self.assertEqual(news.slug, original_slug)
+
+    def test_duplicate_titles_get_unique_slugs(self):
+        """News with the same title receive incrementing slug suffixes."""
+        first_news = News.objects.create(
+            title='Same title', content='...', category=self.category,
+            author=self.user,
+        )
+        second_news = News.objects.create(
+            title='Same title', content='...', category=self.category,
+            author=self.user,
+        )
+
+        self.assertEqual(first_news.slug, 'same-title')
+        self.assertEqual(second_news.slug, 'same-title-2')
 
     def test_published_manager_filters(self):
         """PublishedManager returns only published news."""

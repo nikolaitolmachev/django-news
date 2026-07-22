@@ -27,9 +27,11 @@ class NewsAPITest(TestCase):
             title='API news', content='Content via API',
             category=cls.category, author=cls.user, is_published=True,
         )
-        cls.api = APIClient()
         cls.list_url = reverse('api-list')
         cls.detail_url = reverse('api-detail', kwargs={'pk': cls.news.pk})
+
+    def setUp(self):
+        self.api = APIClient()
 
     # --- Read (public) ---
 
@@ -44,6 +46,36 @@ class NewsAPITest(TestCase):
         response = self.api.get(self.detail_url)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data['title'], 'API news')
+
+    def test_draft_hidden_from_anonymous(self):
+        """Anonymous users cannot retrieve unpublished news through the API."""
+        draft = News.objects.create(
+            title='Draft API news', content='Hidden content',
+            category=self.category, author=self.user, is_published=False,
+        )
+
+        list_response = self.api.get(self.list_url)
+        detail_response = self.api.get(
+            reverse('api-detail', kwargs={'pk': draft.pk})
+        )
+
+        self.assertEqual(list_response.data['count'], 1)
+        self.assertEqual(detail_response.status_code, 404)
+
+    def test_author_can_retrieve_own_draft(self):
+        """An author can access their own draft for further editing."""
+        draft = News.objects.create(
+            title='Author draft', content='Private content',
+            category=self.category, author=self.user, is_published=False,
+        )
+        self.api.force_authenticate(user=self.user)
+
+        response = self.api.get(
+            reverse('api-detail', kwargs={'pk': draft.pk})
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['title'], 'Author draft')
 
     # --- Create (staff only) ---
 
@@ -70,6 +102,10 @@ class NewsAPITest(TestCase):
         }, format='json')
         self.assertEqual(response.status_code, 201)
         self.assertEqual(News.objects.count(), 2)
+        self.assertEqual(
+            News.objects.get(title='New').author,
+            self.staff,
+        )
 
     # --- Update (staff or author) ---
 
@@ -95,6 +131,27 @@ class NewsAPITest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.news.refresh_from_db()
         self.assertEqual(self.news.title, 'Admin edit')
+
+    # --- Delete ---
+
+    def test_delete_forbidden_for_other_user(self):
+        """A user cannot delete another author's news item."""
+        other = User.objects.create_user(username='other', password='pass')
+        self.api.force_authenticate(user=other)
+
+        response = self.api.delete(self.detail_url)
+
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(News.objects.filter(pk=self.news.pk).exists())
+
+    def test_delete_allowed_for_author(self):
+        """An author can delete their own news item."""
+        self.api.force_authenticate(user=self.user)
+
+        response = self.api.delete(self.detail_url)
+
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(News.objects.filter(pk=self.news.pk).exists())
 
     # --- Filtering and search ---
 

@@ -1,9 +1,10 @@
-from django.http import HttpResponseRedirect
 from django.contrib.auth import logout, get_user_model
-from django.urls import reverse_lazy, reverse
-from django.contrib.auth.views import LoginView, PasswordChangeView
-from django.views.generic import CreateView, UpdateView
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.views import LoginView, PasswordChangeView
+from django.shortcuts import redirect
+from django.urls import reverse_lazy
+from django.views.decorators.http import require_POST
+from django.views.generic import CreateView, TemplateView, UpdateView
 
 from .forms import RegisterUserForm, LoginUserForm, ProfileUserForm, UserPasswordChangeForm
 
@@ -14,16 +15,22 @@ class LoginUser(LoginView):
     extra_context = {'title': 'Авторизация'}
 
 
+@require_POST
 def logout_user(request):
     logout(request)
-    return HttpResponseRedirect(reverse('home'))
+    return redirect('home')
 
 
 class RegisterUser(CreateView):
     form_class = RegisterUserForm
     template_name = 'users/register.html'
     extra_context = {'title': 'Регистрация'}
-    success_url = reverse_lazy('users:login')
+    success_url = reverse_lazy('users:register_done')
+
+
+class RegisterDone(TemplateView):
+    template_name = 'users/register_done.html'
+    extra_context = {'title': 'Регистрация завершена'}
 
 
 class ProfileUser(LoginRequiredMixin, UpdateView):

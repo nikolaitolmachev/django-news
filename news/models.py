@@ -1,6 +1,6 @@
 from django.db import models
 from django.urls import reverse
-from django.core.validators import MaxLengthValidator, MinLengthValidator
+from django.core.validators import MaxLengthValidator
 from django.contrib.auth import get_user_model
 from django.utils.text import slugify
 
@@ -20,9 +20,8 @@ class News(models.Model):
         db_index=True,
         verbose_name='Slug',
         validators=[
-            MinLengthValidator(5, message='Мнимум 5 символов'),
-            MaxLengthValidator(100, message='Максимум 100 символов'),
-        ]
+            MaxLengthValidator(255, message='Максимум 255 символов'),
+        ],
     )
 
     photo = models.ImageField(upload_to='photos/%Y/%m/%d/', default=None, blank=True, null=True, verbose_name='Фото')
@@ -60,7 +59,17 @@ class News(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(translit_to_eng(self.title))
+            base_slug = slugify(translit_to_eng(self.title)) or 'news'
+            max_length = self._meta.get_field('slug').max_length
+            slug = base_slug[:max_length]
+            suffix_number = 2
+
+            while News.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                suffix = f'-{suffix_number}'
+                slug = f'{base_slug[:max_length - len(suffix)]}{suffix}'
+                suffix_number += 1
+
+            self.slug = slug
         super().save(*args, **kwargs)
 
 

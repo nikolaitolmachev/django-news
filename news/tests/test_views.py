@@ -23,8 +23,13 @@ class NewsViewsTest(TestCase):
         from django.contrib.auth.models import Permission
         from django.contrib.contenttypes.models import ContentType
         content_type = ContentType.objects.get_for_model(News)
-        perm = Permission.objects.get(codename='add_news', content_type=content_type)
-        cls.staff_user.user_permissions.add(perm)
+        add_permission = Permission.objects.get(
+            codename='add_news', content_type=content_type
+        )
+        change_permission = Permission.objects.get(
+            codename='change_news', content_type=content_type
+        )
+        cls.staff_user.user_permissions.add(add_permission, change_permission)
         cls.category = Category.objects.create(name='Sports', slug='sport')
         cls.published_news = News.objects.create(
             title='Published', content='Content', category=cls.category,
@@ -97,6 +102,51 @@ class NewsViewsTest(TestCase):
         self.client.login(username='editor', password='testpass')
         response = self.client.get(reverse('add_page'))
         self.assertEqual(response.status_code, 200)
+
+    def test_add_page_generates_slug(self):
+        """Creating a news item through the form does not require a slug."""
+        self.client.login(username='editor', password='testpass')
+
+        response = self.client.post(reverse('add_page'), {
+            'title': 'New post',
+            'content': 'News content',
+            'is_published': 'on',
+            'category': self.category.pk,
+        })
+
+        news = News.objects.get(title='New post')
+        self.assertRedirects(response, news.get_absolute_url())
+        self.assertEqual(news.slug, 'new-post')
+
+    # --- Edit news (permissions) ---
+
+    def test_edit_page_forbidden_for_regular_user(self):
+        """A user without change_news permission cannot edit news."""
+        self.client.login(username='author', password='testpass')
+
+        response = self.client.get(
+            reverse('update_page', kwargs={'pk': self.published_news.pk})
+        )
+
+        self.assertEqual(response.status_code, 403)
+
+    def test_edit_page_allowed_with_permission(self):
+        """A user with change_news permission can edit a news item."""
+        self.client.login(username='editor', password='testpass')
+
+        response = self.client.post(
+            reverse('update_page', kwargs={'pk': self.published_news.pk}),
+            {
+                'title': 'Edited news',
+                'content': 'Updated content',
+                'is_published': 'on',
+                'category': self.category.pk,
+            },
+        )
+
+        self.assertRedirects(response, reverse('home'))
+        self.published_news.refresh_from_db()
+        self.assertEqual(self.published_news.title, 'Edited news')
 
     # --- Comments ---
 

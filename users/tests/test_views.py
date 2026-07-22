@@ -37,11 +37,17 @@ class UserViewsTest(TestCase):
             'password1': 'complexpass42',
             'password2': 'complexpass42',
         })
-        self.assertRedirects(response, reverse('users:login'))
+        self.assertRedirects(response, reverse('users:register_done'))
         self.assertTrue(
             User.objects.filter(username='freshuser').exists(),
             "User was not created",
         )
+
+    def test_register_done_page_accessible(self):
+        """Registration completion page is accessible."""
+        response = self.client.get(reverse('users:register_done'))
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'users/register_done.html')
 
     # --- Profile ---
 

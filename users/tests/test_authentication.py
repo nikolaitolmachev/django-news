@@ -54,5 +54,10 @@ class AuthenticationTest(TestCase):
     def test_logout_redirects(self):
         """Logout redirects to home page."""
         self.client.login(username='testuser', password='securepass123')
-        response = self.client.get(self.logout_url)
+        response = self.client.post(self.logout_url)
         self.assertRedirects(response, reverse('home'))
+
+    def test_logout_rejects_get_request(self):
+        """Logout is available only through a POST request."""
+        response = self.client.get(self.logout_url)
+        self.assertEqual(response.status_code, 405)
