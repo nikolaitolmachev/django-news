@@ -1,0 +1,55 @@
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment (will be provided at runtime)
+.env
+
+# Static & media (collected/built inside the container)
+staticfiles/
+media/
+
+# Tests and coverage
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.pytest_cache/
+.tox/
+
+# Type checking
+.mypy_cache/
+.dmypy.json
+.pyre/
+.ruff_cache/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Build artefacts
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Documentation
+plan.txt
