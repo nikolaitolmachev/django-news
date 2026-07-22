@@ -50,6 +50,3 @@ build/
 dist/
 *.egg-info/
 .eggs/
-
-# Documentation
-plan.txt
