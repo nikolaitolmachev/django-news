@@ -10,7 +10,9 @@
   <img src="https://img.shields.io/badge/Django-5.0-092E20?logo=django&logoColor=white" alt="Django">
   <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
   <img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker">
-  <img src="https://img.shields.io/badge/Tests-61%20passing-brightgreen" alt="Tests">
+  <a href="https://github.com/nikolaitolmachev/django-news/actions/workflows/django.yml">
+    <img src="https://github.com/nikolaitolmachev/django-news/actions/workflows/django.yml/badge.svg?branch=main" alt="Django CI">
+  </a>
   <img src="https://img.shields.io/badge/License-MIT-yellow" alt="License">
 </p>
 
@@ -78,7 +80,8 @@ PostgreSQL  Static / Media
 
 ```text
 django-news/
-├── assets/ 
+├── .github/workflows/         # GitHub Actions CI workflow
+├── assets/                    # README demo GIF and screenshots
 ├── config/                    # Django settings, URLs, WSGI and ASGI
 ├── news/                      # News, categories, tags, comments and REST API
 │   ├── api/                   # ViewSet, serializers and permissions
@@ -87,24 +90,24 @@ django-news/
 │   ├── templates/news/        # News templates
 │   ├── templatetags/          # Custom template tags
 │   └── tests/                 # Model, view and API tests
-├── nginx/
-│   └── default.conf           # Nginx configuration
-├── static/                    # Project-level static files
-├── templates/                 # Shared templates, custom admin and error pages
 ├── users/                     # Authentication and user profiles
 │   ├── management/            # Custom management commands
 │   ├── templates/users/       # Authentication and profile templates
 │   └── tests/                 # Form, authentication and view tests
+├── nginx/
+│   └── default.conf           # Nginx configuration
+├── static/                    # Project-level static files
+├── templates/                 # Shared templates, custom admin and error pages
 ├── .dockerignore              # Docker build exclusions
 ├── .env.example               # Environment variable template
 ├── .gitignore                 # Git exclusions
-├── docker-compose.yml
-├── Dockerfile
-├── entrypoint.sh
+├── docker-compose.yml         # Multi-container application stack
+├── Dockerfile                 # Django application image
+├── entrypoint.sh              # Container startup script
 ├── LICENSE
-├── manage.py
+├── manage.py                  # Django management entry point
 ├── README.md
-└── requirements.txt
+└── requirements.txt           # Python dependencies
 ```
 
 User-uploaded media files and collected static files are excluded from version control.
