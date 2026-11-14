@@ -1,3 +1,5 @@
+English | [Русский](README.ru.md)
+
 <h1 align="center">Django News Portal</h1>
 
 <p align="center">
@@ -107,6 +109,7 @@ django-news/
 ├── LICENSE
 ├── manage.py                  # Django management entry point
 ├── README.md
+├── README.ru.md
 └── requirements.txt           # Python dependencies
 ```
 
